@@ -20,9 +20,23 @@ const skills = [
 ]
 
 const technologies = [
-  'PyTorch', 'OpenCV', 'Python', 'NumPy', 'Scikit-Learn', 'TensorFlow',
-  'Computer Vision', 'Deep Learning', 'Biometrics', 'React', 'TypeScript',
-  'Git', 'Docker', 'Tailwind CSS',
+  'Python', 'PyTorch', 'Deep Learning', 'Computer Vision', 'OpenCV',
+  'Quantum ML', 'PennyLane', 'NumPy', 'Scikit-Learn', 'TensorFlow', 'Biometrics',
+  'TypeScript', 'React', 'Node.js', 'Express', 'FastAPI', 'Tailwind CSS',
+  'PostgreSQL', 'Prisma', 'SQLAlchemy', 'Firebase', 'WebSockets',
+  'Streamlit', 'PySide6', 'Docker', 'Pytest', 'Vitest', 'Git',
+]
+
+const coursework = [
+  'Data Structures & Algorithms',
+  'Object-Oriented Programming (OOP)',
+  'Database Management Systems (DBMS)',
+  'Operating Systems',
+  'Computer Networks',
+  'Compiler Design',
+  'Computer Architecture',
+  'Software Engineering',
+  'Theory of Computation',
 ]
 
 export default function About() {
@@ -110,7 +124,7 @@ export default function About() {
                   </div>
                 ))}
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2 mb-6">
                 {technologies.map((tech) => (
                   <Badge
                     key={tech}
@@ -120,6 +134,22 @@ export default function About() {
                     {tech}
                   </Badge>
                 ))}
+              </div>
+              <div className="pt-5 border-t border-slate-100">
+                <h4 className="text-sm font-semibold text-slate-900 mb-3">
+                  Related Coursework
+                </h4>
+                <div className="flex flex-wrap gap-2">
+                  {coursework.map((course) => (
+                    <Badge
+                      key={course}
+                      variant="outline"
+                      className="border-slate-200 text-slate-600 hover:border-orange-300 hover:bg-orange-50"
+                    >
+                      {course}
+                    </Badge>
+                  ))}
+                </div>
               </div>
             </Card>
           </motion.div>
