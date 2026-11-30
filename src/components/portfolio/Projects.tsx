@@ -54,6 +54,8 @@ const projects = [
 
 export default function Projects() {
   const [hoveredId, setHoveredId] = useState<string | null>(null)
+  const [showAll, setShowAll] = useState(false)
+  const visibleProjects = showAll ? projects : projects.slice(0, 3)
 
   return (
     <section id="projects" className="bg-slate-950 py-32 px-6">
@@ -71,13 +73,13 @@ export default function Projects() {
         </motion.div>
 
         <div className="grid md:grid-cols-2 gap-8">
-          {projects.map((project, i) => (
+          {visibleProjects.map((project, i) => (
             <motion.article
               key={project.title}
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: i * 0.1 }}
+              transition={{ delay: i < 3 ? i * 0.1 : (i - 3) * 0.1 }}
               onMouseEnter={() => setHoveredId(project.title)}
               onMouseLeave={() => setHoveredId(null)}
               className="group"
@@ -142,19 +144,23 @@ export default function Projects() {
           ))}
         </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="mt-12 text-center"
-        >
-          <Button
-            variant="outline"
-            className="border-slate-500 bg-transparent text-white hover:bg-slate-800 hover:text-white rounded-full px-8"
+        {projects.length > 3 && (
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="mt-12 text-center"
           >
-            View All Projects
-          </Button>
-        </motion.div>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setShowAll((prev) => !prev)}
+              className="border-slate-500 bg-transparent text-white hover:bg-slate-800 hover:text-white rounded-full px-8"
+            >
+              {showAll ? 'Show Less' : 'View All Projects'}
+            </Button>
+          </motion.div>
+        )}
       </div>
     </section>
   )
