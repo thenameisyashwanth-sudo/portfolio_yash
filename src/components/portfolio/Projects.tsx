@@ -16,13 +16,13 @@ const projects = [
     live: 'https://urbansheild.vercel.app',
   },
   {
-    title: 'FareSplit - AI-Powered Expense Splitting Platform',
+    title: 'SnackFlow - Order-to-Audit ERP for Food Manufacturing',
     description:
-      'Full-stack group expense platform for shared trips with Google auth, real-time balances, optimized debt settlements, and extensible AI workflows for OCR, voice input, and categorization.',
-    image: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=800&h=600&fit=crop',
-    tags: ['React', 'Vite', 'TailwindCSS', 'Firebase', 'Node.js', 'Express', 'Framer Motion', 'Recharts'],
-    github: 'https://github.com/thenameisyashwanth-sudo/faresplit',
-    live: 'https://faresplit-rose.vercel.app',
+      'Order-to-Audit ERP for food manufacturing unifying offline mobile field sales, two-layer BOM batch production, double-entry StockLedger inventory, WAC costing, GST billing, and statutory audit exports.',
+    image: '/snackflow-cover.jpg',
+    tags: ['React', 'TypeScript', 'TailwindCSS', 'Node.js', 'Express', 'Prisma', 'PostgreSQL'],
+    github: 'https://github.com/thenameisyashwanth-sudo/snackflow-order-to-audit',
+    live: 'https://snackflow-order-to-audit.vercel.app/',
   },
   {
     title: 'QuForge - Hybrid Quantum-Classical Brain MRI Classifier',
@@ -34,13 +34,13 @@ const projects = [
     live: 'https://quforge-mri.streamlit.app/',
   },
   {
-    title: 'SnackFlow - Order-to-Audit ERP for Food Manufacturing',
+    title: 'FareSplit - AI-Powered Expense Splitting Platform',
     description:
-      'Order-to-Audit ERP for food manufacturing unifying offline mobile field sales, two-layer BOM batch production, double-entry StockLedger inventory, WAC costing, GST billing, and statutory audit exports.',
-    image: '/snackflow-cover.jpg',
-    tags: ['React', 'TypeScript', 'TailwindCSS', 'Node.js', 'Express', 'Prisma', 'PostgreSQL'],
-    github: 'https://github.com/thenameisyashwanth-sudo/snackflow-order-to-audit',
-    live: 'https://snackflow-order-to-audit.vercel.app/',
+      'Full-stack group expense platform for shared trips with Google auth, real-time balances, optimized debt settlements, and extensible AI workflows for OCR, voice input, and categorization.',
+    image: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=800&h=600&fit=crop',
+    tags: ['React', 'Vite', 'TailwindCSS', 'Firebase', 'Node.js', 'Express', 'Framer Motion', 'Recharts'],
+    github: 'https://github.com/thenameisyashwanth-sudo/faresplit',
+    live: 'https://faresplit-rose.vercel.app',
   },
   {
     title: 'MovieHunt',
