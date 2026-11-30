@@ -25,6 +25,15 @@ const projects = [
     live: 'https://faresplit-rose.vercel.app',
   },
   {
+    title: 'QuForge - Hybrid Quantum-Classical Brain MRI Classifier',
+    description:
+      'Hybrid Quantum-Classical CNN (QCQ-CNN) for Brain MRI classification with a vectorized PyTorch 4-qubit filter, correlated Pauli-Z VQC readout (88.90% ROC-AUC), NISQ noise simulation, and live diagnostic workbench.',
+    image: '/quforge-cover.jpg',
+    tags: ['PyTorch', 'PennyLane', 'Python', 'Streamlit', 'PySide6', 'Scikit-Learn', 'Pytest'],
+    github: 'https://github.com/thenameisyashwanth-sudo/My-QuForge',
+    live: 'https://quforge-mri.streamlit.app/',
+  },
+  {
     title: 'MovieHunt',
     description: 'Movie discovery web app built using React and APIs. Browse and explore movies with a clean, responsive interface.',
     image: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=800&h=600&fit=crop',
