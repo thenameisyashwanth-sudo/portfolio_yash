@@ -34,6 +34,15 @@ const projects = [
     live: 'https://quforge-mri.streamlit.app/',
   },
   {
+    title: 'SnackFlow - Order-to-Audit ERP for Food Manufacturing',
+    description:
+      'Order-to-Audit ERP for food manufacturing unifying offline mobile field sales, two-layer BOM batch production, double-entry StockLedger inventory, WAC costing, GST billing, and statutory audit exports.',
+    image: '/snackflow-cover.jpg',
+    tags: ['React', 'TypeScript', 'TailwindCSS', 'Node.js', 'Express', 'Prisma', 'PostgreSQL'],
+    github: 'https://github.com/thenameisyashwanth-sudo/snackflow-order-to-audit',
+    live: 'https://snackflow-order-to-audit.vercel.app/',
+  },
+  {
     title: 'MovieHunt',
     description: 'Movie discovery web app built using React and APIs. Browse and explore movies with a clean, responsive interface.',
     image: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=800&h=600&fit=crop',
