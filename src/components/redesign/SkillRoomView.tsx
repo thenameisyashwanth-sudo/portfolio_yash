@@ -149,11 +149,15 @@ export default function SkillRoomView({
 
                   {proj.image && (
                     <div className="lg:col-span-5">
-                      <div className="rounded-2xl overflow-hidden border border-current/10 aspect-[4/3] bg-black/20">
+                      <div
+                        className={`rounded-2xl overflow-hidden border border-current/10 bg-black/20 ${
+                          proj.imageAspect ?? 'aspect-[4/3]'
+                        }`}
+                      >
                         <img
                           src={proj.image}
                           alt={proj.title}
-                          className="w-full h-full object-cover"
+                          className={`w-full h-full ${proj.imageClass ?? 'object-cover'}`}
                         />
                       </div>
                     </div>

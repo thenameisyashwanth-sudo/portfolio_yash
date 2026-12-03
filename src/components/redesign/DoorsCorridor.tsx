@@ -255,7 +255,7 @@ const DoorsCorridor = forwardRef<DoorsCorridorHandle, DoorsCorridorProps>(
         const txStart = matchTrans ? parseFloat(matchTrans[1]) : 0
         const tyStart = matchTrans ? parseFloat(matchTrans[2]) : 0
 
-        const OUT_MS = 1100
+        const OUT_MS = afterExit ? 850 : 1100
         const start = performance.now()
 
         const zoomOutStep = (now: number) => {
@@ -284,34 +284,40 @@ const DoorsCorridor = forwardRef<DoorsCorridorHandle, DoorsCorridorProps>(
         }
 
         requestAnimationFrame(zoomOutStep)
-      }, 300)
+      }, 280)
     }, [])
 
-    const switchActiveRoom = useCallback((id: string) => {
-      const next = DOOR_ROOMS.find((d) => d.id === id)
-      if (!next) return
-      setActiveRoom(next)
-      wallvRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
-    }, [])
+    const launchDoorById = useCallback(
+      (id: string) => {
+        const visIdx = VISIBLE_DOORS.findIndex((d) => d.id === id)
+        if (visIdx !== -1) {
+          sectionRef.current?.scrollIntoView({ behavior: 'smooth' })
+          window.setTimeout(() => enterDoor(visIdx), 360)
+          return
+        }
+        const secretRoom = DOOR_ROOMS.find((d) => d.id === id)
+        if (secretRoom) {
+          enterRoomDirect(secretRoom)
+        }
+      },
+      [enterDoor, enterRoomDirect]
+    )
 
     useImperativeHandle(
       ref,
       () => ({
         openDoorById(id: string) {
           if (activeRoom) {
-            switchActiveRoom(id)
+            if (activeRoom.id === id) {
+              wallvRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
+              return
+            }
+            leaveWall(() => {
+              window.setTimeout(() => launchDoorById(id), 180)
+            })
             return
           }
-          const visIdx = VISIBLE_DOORS.findIndex((d) => d.id === id)
-          if (visIdx !== -1) {
-            sectionRef.current?.scrollIntoView({ behavior: 'smooth' })
-            window.setTimeout(() => enterDoor(visIdx), 480)
-            return
-          }
-          const secretRoom = DOOR_ROOMS.find((d) => d.id === id)
-          if (secretRoom) {
-            enterRoomDirect(secretRoom)
-          }
+          launchDoorById(id)
         },
         exitTo(target = 'works') {
           if (!activeRoom) {
@@ -326,7 +332,7 @@ const DoorsCorridor = forwardRef<DoorsCorridorHandle, DoorsCorridorProps>(
           })
         },
       }),
-      [activeRoom, enterDoor, enterRoomDirect, leaveWall, switchActiveRoom]
+      [activeRoom, launchDoorById, leaveWall]
     )
 
     // ESC key closes open room sheet
@@ -481,7 +487,15 @@ const DoorsCorridor = forwardRef<DoorsCorridorHandle, DoorsCorridorProps>(
               embedded
               onBack={() => leaveWall()}
               onOpenContact={onOpenContact}
-              onSelectDoor={switchActiveRoom}
+              onSelectDoor={(id) => {
+                if (activeRoom?.id === id) {
+                  wallvRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
+                  return
+                }
+                leaveWall(() => {
+                  window.setTimeout(() => launchDoorById(id), 180)
+                })
+              }}
               onSeeWork={() => leaveWall()}
               onGoHome={() =>
                 leaveWall(() => window.scrollTo({ top: 0, behavior: 'smooth' }))

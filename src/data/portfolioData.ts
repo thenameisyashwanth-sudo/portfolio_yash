@@ -6,6 +6,8 @@ export interface DoorProject {
   highlights: string[]
   tags: string[]
   image?: string
+  imageAspect?: string
+  imageClass?: string
   github?: string
   live?: string
   internalRoute?: string
@@ -212,6 +214,8 @@ export const DOOR_ROOMS: DoorRoom[] = [
         ],
         tags: ['PyTorch', 'Computer Vision', 'Deep Learning', 'Biometrics', 'OpenCV', 'Gabor Filters', 'Haar Wavelets'],
         image: '/SUPERVISOR_IMAGE.png',
+        imageAspect: 'aspect-[709/677] max-w-[26rem] mx-auto',
+        imageClass: 'object-cover object-top',
         internalRoute: '/work/vein-fusion-net',
         downloadType: 'report',
       },
