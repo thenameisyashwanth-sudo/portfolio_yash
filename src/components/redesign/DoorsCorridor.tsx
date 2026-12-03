@@ -7,6 +7,7 @@ import {
   useState,
   type CSSProperties,
 } from 'react'
+import { Check } from 'lucide-react'
 import { DOOR_ROOMS, type DoorRoom } from '@/data/portfolioData'
 import SkillRoomView from './SkillRoomView'
 
@@ -307,8 +308,7 @@ const DoorsCorridor = forwardRef<DoorsCorridorHandle, DoorsCorridorProps>(
         >
           <div className="shell">
             <div className="doors__head">
-              <p className="eyebrow m-0">My work, one door per skill</p>
-              <h2 className="paint">Magic happens behind the doors.</h2>
+              <h2 className="paint">Magic happens behind the doors</h2>
             </div>
 
             <div className="doors__stage">
@@ -383,13 +383,14 @@ const DoorsCorridor = forwardRef<DoorsCorridorHandle, DoorsCorridorProps>(
                 })}
               </ul>
 
-              {/* Floating Hover Preview */}
+              {/* Side-Floating Hover Preview over faded adjacent doors */}
               <div
                 id="dinfo"
+                data-side={hoveredIdx ?? 0}
                 className={`dinfo ${previewDoor ? 'on' : ''}`}
                 aria-live="polite"
               >
-                {previewDoor ? (
+                {previewDoor && (
                   <>
                     <h3 className="dinfo__h">{previewDoor.title}</h3>
                     <p className="dinfo__t">{previewDoor.tagline}</p>
@@ -399,27 +400,20 @@ const DoorsCorridor = forwardRef<DoorsCorridorHandle, DoorsCorridorProps>(
                           key={item}
                           style={{ animationDelay: `${idx * 50}ms` }}
                         >
-                          · {item}
+                          <span className="dinfo__chk" aria-hidden="true">
+                            <Check className="w-2.5 h-2.5 stroke-[3]" />
+                          </span>
+                          <span>{item}</span>
                         </li>
                       ))}
                     </ul>
                   </>
-                ) : (
-                  <p className="text-sm opacity-60 m-0">
-                    Hover or click any door to step inside its project room — or visit{' '}
-                    <button
-                      type="button"
-                      onClick={() => enterRoomDirect(DOOR_ROOMS[4])}
-                      className="underline bg-transparent border-0 text-inherit font-medium cursor-pointer p-0"
-                    >
-                      Research &amp; Credentials
-                    </button>
-                    .
-                  </p>
                 )}
               </div>
             </div>
           </div>
+
+          <div className="doors__base" aria-hidden="true" />
         </section>
 
         {/* Custom Door Cursor */}

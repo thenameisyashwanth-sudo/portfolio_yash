@@ -100,20 +100,20 @@ export const DOOR_ROOMS: DoorRoom[] = [
   {
     id: 'full-stack',
     slug: '/full-stack',
-    navLabel: 'Full-Stack Systems',
-    plate: 'Full-Stack',
-    title: 'Full-Stack Systems',
+    navLabel: 'Full-Stack',
+    plate: 'Full-Stack Engineer',
+    title: 'Full-Stack Development',
     tagline: 'PRODUCTION WEB · ERP · REAL-TIME',
     color: '#22304a',
     colorDark: '#1c2840',
     deliverables: [
-      'TypeScript & React PWAs',
+      'TypeScript & React web apps',
       'Double-entry ledger & GST ERPs',
       'Real-time WebSocket platforms',
       'PostgreSQL, Prisma & FastAPI',
-      'Offline-first mobile sync',
+      'Offline-first mobile PWAs',
     ],
-    introTitle: 'Full-Stack Systems',
+    introTitle: 'Full-Stack Development',
     introSummary:
       'Production-grade web platforms, transactional ERPs, and real-time geospatial dashboards engineered from schema to interface.',
     projects: [
@@ -183,8 +183,8 @@ export const DOOR_ROOMS: DoorRoom[] = [
     id: 'ai-vision',
     slug: '/ai-vision',
     navLabel: 'AI & Vision',
-    plate: 'AI & Vision',
-    title: 'AI & Computer Vision',
+    plate: 'AI & Vision Engineer',
+    title: 'Machine Learning & Vision',
     tagline: 'BIOMETRICS · PYTORCH · RESEARCH',
     color: '#4a3540',
     colorDark: '#3f2d37',
@@ -195,7 +195,7 @@ export const DOOR_ROOMS: DoorRoom[] = [
       'LLM benchmark & factuality evals',
       'NIT Warangal research pipelines',
     ],
-    introTitle: 'AI & Computer Vision',
+    introTitle: 'Machine Learning & Vision',
     introSummary:
       'Deep learning research, hybrid inductive-bias architectures, and multi-model evaluation frameworks built with PyTorch and OpenCV.',
     projects: [
@@ -233,7 +233,7 @@ export const DOOR_ROOMS: DoorRoom[] = [
     id: 'quantum-ml',
     slug: '/quantum-ml',
     navLabel: 'Quantum ML',
-    plate: 'Quantum ML',
+    plate: 'Quantum ML Engineer',
     title: 'Quantum Machine Learning',
     tagline: 'QCQ-CNN · PENNYLANE · NISQ',
     color: '#7a8670',
@@ -271,9 +271,9 @@ export const DOOR_ROOMS: DoorRoom[] = [
   {
     id: 'systems-cloud',
     slug: '/systems-cloud',
-    navLabel: 'Systems & Core CS',
-    plate: 'Systems & CS',
-    title: 'Systems, APIs & Core CS',
+    navLabel: 'Systems & CS',
+    plate: 'Systems & Core CS',
+    title: 'Systems & Core CS',
     tagline: 'ACID LEDGERS · DOCKER · COURSEWORK',
     color: '#a4552c',
     colorDark: '#8c4826',
@@ -284,7 +284,7 @@ export const DOOR_ROOMS: DoorRoom[] = [
       'Automated Vitest & Pytest suites',
       'Core CS foundations & architecture',
     ],
-    introTitle: 'Systems, APIs & Core CS',
+    introTitle: 'Systems & Core CS',
     introSummary:
       'Transactional database engineering, deterministic state machines, containerized stacks, and core computer science coursework from IIIT Kottayam.',
     projects: [
