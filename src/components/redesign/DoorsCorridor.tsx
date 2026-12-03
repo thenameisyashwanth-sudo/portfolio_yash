@@ -58,7 +58,7 @@ const DoorsCorridor = forwardRef<DoorsCorridorHandle, DoorsCorridorProps>(
             obs.disconnect()
           }
         },
-        { threshold: 0.16 }
+        { threshold: 0.05 }
       )
       obs.observe(el)
       return () => obs.disconnect()
@@ -333,7 +333,7 @@ const DoorsCorridor = forwardRef<DoorsCorridorHandle, DoorsCorridorProps>(
                       <button
                         type="button"
                         className="doorway"
-                        aria-label={`Open the ${door.title} door`}
+                        aria-label={`Open the ${door.plate} door`}
                         onMouseEnter={() => {
                           if (busyRef.current) return
                           setHoveredIdx(i)
