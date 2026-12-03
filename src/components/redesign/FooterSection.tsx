@@ -7,6 +7,9 @@ interface FooterSectionProps {
   onOpenContact: () => void
   onSelectDoor: (doorId: string) => void
   onSeeWork: () => void
+  onGoHome?: () => void
+  onGoStory?: () => void
+  onScrollTop?: () => void
 }
 
 function getIndiaTime() {
@@ -25,6 +28,9 @@ export default function FooterSection({
   onOpenContact,
   onSelectDoor,
   onSeeWork,
+  onGoHome,
+  onGoStory,
+  onScrollTop,
 }: FooterSectionProps) {
   const [localTime, setLocalTime] = useState(getIndiaTime)
 
@@ -34,6 +40,11 @@ export default function FooterSection({
   }, [])
 
   const currentYear = new Date().getFullYear()
+
+  const handleScrollTop = () => {
+    if (onScrollTop) onScrollTop()
+    else window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   return (
     <footer id="contact-footer" className="sf">
@@ -91,7 +102,7 @@ export default function FooterSection({
               <li>
                 <button
                   type="button"
-                  onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                  onClick={() => (onGoHome ? onGoHome() : handleScrollTop())}
                 >
                   Home
                 </button>
@@ -100,7 +111,9 @@ export default function FooterSection({
                 <button
                   type="button"
                   onClick={() =>
-                    document.querySelector('#about')?.scrollIntoView({ behavior: 'smooth' })
+                    onGoStory
+                      ? onGoStory()
+                      : document.querySelector('#about')?.scrollIntoView({ behavior: 'smooth' })
                   }
                 >
                   My story
@@ -148,7 +161,7 @@ export default function FooterSection({
           <span>© {currentYear} Yashwanth S. Built at IIIT Kottayam.</span>
           <button
             type="button"
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            onClick={handleScrollTop}
             className="inline-flex items-center gap-1.5 bg-transparent border-0 text-inherit cursor-pointer p-0 hover:text-white"
           >
             Back to top

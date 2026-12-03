@@ -4,8 +4,12 @@ import { DOOR_ROOMS } from '@/data/portfolioData'
 
 interface HeaderNavProps {
   hidden?: boolean
+  forceStuck?: boolean
+  activeDoorId?: string | null
   onSelectDoor: (doorId: string) => void
   onOpenContact: () => void
+  onGoHome?: () => void
+  onGoStory?: () => void
 }
 
 function formatIndiaTime(now: Date) {
@@ -29,7 +33,15 @@ function formatIndiaTime(now: Date) {
   return { time, date }
 }
 
-export default function HeaderNav({ hidden = false, onSelectDoor, onOpenContact }: HeaderNavProps) {
+export default function HeaderNav({
+  hidden = false,
+  forceStuck = false,
+  activeDoorId = null,
+  onSelectDoor,
+  onOpenContact,
+  onGoHome,
+  onGoStory,
+}: HeaderNavProps) {
   const [stuck, setStuck] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [clock, setClock] = useState(() => formatIndiaTime(new Date()))
@@ -46,9 +58,22 @@ export default function HeaderNav({ hidden = false, onSelectDoor, onOpenContact 
     return () => clearInterval(id)
   }, [])
 
-  const scrollToSection = (selector: string) => {
+  const handleHome = () => {
     setMobileOpen(false)
-    const el = document.querySelector(selector)
+    if (onGoHome) {
+      onGoHome()
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+  }
+
+  const handleStory = () => {
+    setMobileOpen(false)
+    if (onGoStory) {
+      onGoStory()
+      return
+    }
+    const el = document.querySelector('#about')
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' })
     } else {
@@ -58,7 +83,7 @@ export default function HeaderNav({ hidden = false, onSelectDoor, onOpenContact 
 
   return (
     <>
-      <header className={`hdr rv ${stuck ? 'stuck' : ''} ${hidden ? 'away' : ''}`}>
+      <header className={`hdr rv ${stuck || forceStuck ? 'stuck' : ''} ${hidden ? 'away' : ''}`}>
         <div className="shell hdr__inner">
           <nav aria-label="Primary" className="flex items-center gap-4">
             <button
@@ -74,8 +99,8 @@ export default function HeaderNav({ hidden = false, onSelectDoor, onOpenContact 
               <li>
                 <button
                   type="button"
-                  className="nav__btn"
-                  onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                  className={`nav__btn ${!activeDoorId ? 'active' : ''}`}
+                  onClick={handleHome}
                 >
                   Home
                 </button>
@@ -84,7 +109,7 @@ export default function HeaderNav({ hidden = false, onSelectDoor, onOpenContact 
                 <li key={door.id}>
                   <button
                     type="button"
-                    className="nav__btn"
+                    className={`nav__btn ${activeDoorId === door.id ? 'active' : ''}`}
                     onClick={() => onSelectDoor(door.id)}
                   >
                     {door.navLabel}
@@ -94,7 +119,7 @@ export default function HeaderNav({ hidden = false, onSelectDoor, onOpenContact 
               <li>
                 <button
                   type="button"
-                  className="nav__btn"
+                  className={`nav__btn ${activeDoorId === 'research-lab' ? 'active' : ''}`}
                   onClick={() => onSelectDoor('research-lab')}
                 >
                   Credentials
@@ -104,7 +129,7 @@ export default function HeaderNav({ hidden = false, onSelectDoor, onOpenContact 
                 <button
                   type="button"
                   className="nav__btn"
-                  onClick={() => scrollToSection('#about')}
+                  onClick={handleStory}
                 >
                   My story
                 </button>
@@ -147,10 +172,7 @@ export default function HeaderNav({ hidden = false, onSelectDoor, onOpenContact 
               <button
                 type="button"
                 className="text-2xl font-semibold bg-transparent border-0 text-inherit cursor-pointer text-left"
-                onClick={() => {
-                  setMobileOpen(false)
-                  window.scrollTo({ top: 0, behavior: 'smooth' })
-                }}
+                onClick={handleHome}
               >
                 Home
               </button>
@@ -173,7 +195,7 @@ export default function HeaderNav({ hidden = false, onSelectDoor, onOpenContact 
               <button
                 type="button"
                 className="text-2xl font-semibold bg-transparent border-0 text-inherit cursor-pointer text-left"
-                onClick={() => scrollToSection('#about')}
+                onClick={handleStory}
               >
                 My story
               </button>

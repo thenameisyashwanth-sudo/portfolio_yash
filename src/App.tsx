@@ -12,7 +12,12 @@ function ScrollToTop() {
   useLayoutEffect(() => {
     if (!hash) {
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior })
+      return
     }
+    const id = window.setTimeout(() => {
+      document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth' })
+    }, 60)
+    return () => clearTimeout(id)
   }, [pathname, hash])
 
   return null

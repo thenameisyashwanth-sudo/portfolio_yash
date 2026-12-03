@@ -18,7 +18,8 @@ function readInitialDarkMode() {
 
 export default function Home() {
   const [isDark, setIsDark] = useState(readInitialDarkMode)
-  const [doorChromeHidden, setDoorChromeHidden] = useState(false)
+  const [doorZooming, setDoorZooming] = useState(false)
+  const [activeRoomId, setActiveRoomId] = useState<string | null>(null)
   const [contactOpen, setContactOpen] = useState(false)
   const [abilityOpen, setAbilityOpen] = useState(false)
 
@@ -46,13 +47,13 @@ export default function Home() {
   useEffect(() => {
     const lenis = lenisRef.current
     if (!lenis) return
-    if (doorChromeHidden || contactOpen || abilityOpen) {
+    if (doorZooming || activeRoomId !== null || contactOpen || abilityOpen) {
       lenis.stop()
     } else {
       lenis.start()
       lenis.resize()
     }
-  }, [doorChromeHidden, contactOpen, abilityOpen])
+  }, [doorZooming, activeRoomId, contactOpen, abilityOpen])
 
   const toggleThemeMode = useCallback(() => {
     setIsDark((prev) => {
@@ -92,15 +93,19 @@ export default function Home() {
       <LoaderCurtain />
 
       <HeaderNav
-        hidden={doorChromeHidden}
+        hidden={doorZooming}
+        forceStuck={activeRoomId !== null}
+        activeDoorId={activeRoomId}
         onSelectDoor={handleSelectDoor}
         onOpenContact={() => setContactOpen(true)}
+        onGoHome={() => doorsRef.current?.exitTo('home')}
+        onGoStory={() => doorsRef.current?.exitTo('story')}
       />
 
       <PullCord
         isDark={isDark}
         onToggleMode={toggleThemeMode}
-        hidden={doorChromeHidden}
+        hidden={doorZooming || activeRoomId !== null}
       />
 
       <main id="main">
@@ -112,7 +117,9 @@ export default function Home() {
 
         <DoorsCorridor
           ref={doorsRef}
-          onDoorChromeChange={setDoorChromeHidden}
+          onDoorZoomChange={setDoorZooming}
+          onActiveRoomChange={setActiveRoomId}
+          onOpenContact={() => setContactOpen(true)}
         />
 
         <StoryTimeline />

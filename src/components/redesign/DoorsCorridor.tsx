@@ -13,17 +13,21 @@ import SkillRoomView from './SkillRoomView'
 
 export interface DoorsCorridorHandle {
   openDoorById: (id: string) => void
+  exitTo: (target?: 'home' | 'story' | 'works') => void
 }
 
 interface DoorsCorridorProps {
-  onDoorChromeChange: (hidden: boolean) => void
+  onDoorZoomChange: (zooming: boolean) => void
+  onActiveRoomChange: (roomId: string | null) => void
+  onOpenContact: () => void
 }
 
 const VISIBLE_DOORS = DOOR_ROOMS.filter((d) => !d.secret)
 
 const DoorsCorridor = forwardRef<DoorsCorridorHandle, DoorsCorridorProps>(
-  ({ onDoorChromeChange }, ref) => {
+  ({ onDoorZoomChange, onActiveRoomChange, onOpenContact }, ref) => {
     const sectionRef = useRef<HTMLElement>(null)
+    const wallvRef = useRef<HTMLDivElement>(null)
     const unitRefs = useRef<(HTMLLIElement | null)[]>([])
     const doorRefs = useRef<(HTMLSpanElement | null)[]>([])
     const cursorRef = useRef<HTMLDivElement>(null)
@@ -41,10 +45,16 @@ const DoorsCorridor = forwardRef<DoorsCorridorHandle, DoorsCorridorProps>(
     const busyRef = useRef(false)
     const enteredIndexRef = useRef<number | null>(null)
 
-    const onChromeRef = useRef(onDoorChromeChange)
+    const onZoomRef = useRef(onDoorZoomChange)
+    const onActiveRef = useRef(onActiveRoomChange)
     useEffect(() => {
-      onChromeRef.current = onDoorChromeChange
-    }, [onDoorChromeChange])
+      onZoomRef.current = onDoorZoomChange
+      onActiveRef.current = onActiveRoomChange
+    }, [onDoorZoomChange, onActiveRoomChange])
+
+    useEffect(() => {
+      onActiveRef.current(activeRoom?.id ?? null)
+    }, [activeRoom])
 
     // Reveal corridor when scrolled into view
     useEffect(() => {
@@ -128,10 +138,13 @@ const DoorsCorridor = forwardRef<DoorsCorridorHandle, DoorsCorridorProps>(
       busyRef.current = true
       setHoveredIdx(null)
       setCursorOn(false)
-      onChromeRef.current(true)
+      onZoomRef.current(true)
       document.documentElement.style.overflow = 'hidden'
       setActiveRoom(room)
-      requestAnimationFrame(() => setSheetVisible(true))
+      requestAnimationFrame(() => {
+        setSheetVisible(true)
+        onZoomRef.current(false)
+      })
     }, [])
 
     const enterDoor = useCallback((idx: number) => {
@@ -164,7 +177,7 @@ const DoorsCorridor = forwardRef<DoorsCorridorHandle, DoorsCorridorProps>(
         setDoorPress(idx, false)
       }, 380)
 
-      // 760ms: zoom through the gap beside the open door (1500ms exponential zoom)
+      // 760ms: zoom through the gap beside the open door (1450ms exponential zoom)
       window.setTimeout(() => {
         const sec = sectionRef.current
         const unit = unitRefs.current[idx]
@@ -174,7 +187,7 @@ const DoorsCorridor = forwardRef<DoorsCorridorHandle, DoorsCorridorProps>(
         }
 
         document.documentElement.style.overflow = 'hidden'
-        onChromeRef.current(true)
+        onZoomRef.current(true)
 
         const openingEl = unit.querySelector('.opening') as HTMLElement | null
         const r = (openingEl ?? unit).getBoundingClientRect()
@@ -205,7 +218,10 @@ const DoorsCorridor = forwardRef<DoorsCorridorHandle, DoorsCorridorProps>(
 
           if (p >= 1 || sc >= sEnd / 1.12) {
             setActiveRoom(door)
-            requestAnimationFrame(() => setSheetVisible(true))
+            requestAnimationFrame(() => {
+              setSheetVisible(true)
+              onZoomRef.current(false)
+            })
             return
           }
           requestAnimationFrame(zoomStep)
@@ -215,7 +231,8 @@ const DoorsCorridor = forwardRef<DoorsCorridorHandle, DoorsCorridorProps>(
       }, 760)
     }, [enterRoomDirect])
 
-    const leaveWall = useCallback(() => {
+    const leaveWall = useCallback((afterExit?: () => void) => {
+      onZoomRef.current(true)
       setSheetVisible(false)
 
       window.setTimeout(() => {
@@ -225,8 +242,9 @@ const DoorsCorridor = forwardRef<DoorsCorridorHandle, DoorsCorridorProps>(
 
         if (!sec || idx === null) {
           document.documentElement.style.overflow = ''
-          onChromeRef.current(false)
+          onZoomRef.current(false)
           busyRef.current = false
+          afterExit?.()
           return
         }
 
@@ -257,8 +275,9 @@ const DoorsCorridor = forwardRef<DoorsCorridorHandle, DoorsCorridorProps>(
             }
             enteredIndexRef.current = null
             document.documentElement.style.overflow = ''
-            onChromeRef.current(false)
+            onZoomRef.current(false)
             busyRef.current = false
+            afterExit?.()
             return
           }
           requestAnimationFrame(zoomOutStep)
@@ -268,10 +287,21 @@ const DoorsCorridor = forwardRef<DoorsCorridorHandle, DoorsCorridorProps>(
       }, 300)
     }, [])
 
+    const switchActiveRoom = useCallback((id: string) => {
+      const next = DOOR_ROOMS.find((d) => d.id === id)
+      if (!next) return
+      setActiveRoom(next)
+      wallvRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
+    }, [])
+
     useImperativeHandle(
       ref,
       () => ({
         openDoorById(id: string) {
+          if (activeRoom) {
+            switchActiveRoom(id)
+            return
+          }
           const visIdx = VISIBLE_DOORS.findIndex((d) => d.id === id)
           if (visIdx !== -1) {
             sectionRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -283,8 +313,20 @@ const DoorsCorridor = forwardRef<DoorsCorridorHandle, DoorsCorridorProps>(
             enterRoomDirect(secretRoom)
           }
         },
+        exitTo(target = 'works') {
+          if (!activeRoom) {
+            if (target === 'home') window.scrollTo({ top: 0, behavior: 'smooth' })
+            else if (target === 'story') document.querySelector('#about')?.scrollIntoView({ behavior: 'smooth' })
+            else sectionRef.current?.scrollIntoView({ behavior: 'smooth' })
+            return
+          }
+          leaveWall(() => {
+            if (target === 'home') window.scrollTo({ top: 0, behavior: 'smooth' })
+            else if (target === 'story') document.querySelector('#about')?.scrollIntoView({ behavior: 'smooth' })
+          })
+        },
       }),
-      [enterDoor, enterRoomDirect]
+      [activeRoom, enterDoor, enterRoomDirect, leaveWall, switchActiveRoom]
     )
 
     // ESC key closes open room sheet
@@ -429,11 +471,30 @@ const DoorsCorridor = forwardRef<DoorsCorridorHandle, DoorsCorridorProps>(
         {/* Embedded Room Sheet (#wallv) */}
         {activeRoom && (
           <div
+            ref={wallvRef}
             id="wallv"
             data-lenis-prevent
             className={`wallv ${sheetVisible ? 'on' : ''}`}
           >
-            <SkillRoomView room={activeRoom} embedded onBack={leaveWall} />
+            <SkillRoomView
+              room={activeRoom}
+              embedded
+              onBack={() => leaveWall()}
+              onOpenContact={onOpenContact}
+              onSelectDoor={switchActiveRoom}
+              onSeeWork={() => leaveWall()}
+              onGoHome={() =>
+                leaveWall(() => window.scrollTo({ top: 0, behavior: 'smooth' }))
+              }
+              onGoStory={() =>
+                leaveWall(() =>
+                  document.querySelector('#about')?.scrollIntoView({ behavior: 'smooth' })
+                )
+              }
+              onScrollTop={() =>
+                wallvRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
+              }
+            />
           </div>
         )}
       </>

@@ -347,7 +347,7 @@ body.ready .rv {
   position: fixed;
   inset-inline: 0;
   top: 0;
-  z-index: 50;
+  z-index: 108;
   height: 5rem;
   display: flex;
   align-items: center;
@@ -416,8 +416,12 @@ body.ready .rv {
   transform-origin: left;
   transition: transform 0.25s var(--e-soft);
 }
-.nav__btn:hover::after {
+.nav__btn:hover::after,
+.nav__btn.active::after {
   transform: scaleX(1);
+}
+.nav__btn.active {
+  color: var(--foreground);
 }
 
 .chip {
