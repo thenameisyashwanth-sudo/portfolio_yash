@@ -93,6 +93,7 @@ export default function ContactWizardModal({ open, onClose }: ContactWizardModal
   return (
     <div
       id="modal"
+      data-lenis-prevent
       className="modal open"
       role="dialog"
       aria-modal="true"

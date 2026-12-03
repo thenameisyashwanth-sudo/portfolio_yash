@@ -19,25 +19,34 @@ export default function HeroSection({
   const calRef = useRef<HTMLSpanElement>(null)
   const leafRef = useRef<HTMLSpanElement>(null)
   const shadeRef = useRef<HTMLSpanElement>(null)
-  const measureRef = useRef<HTMLSpanElement>(null)
+  const measureCurrRef = useRef<HTMLSpanElement>(null)
+  const measureNextRef = useRef<HTMLSpanElement>(null)
   const figRef = useRef<HTMLDivElement>(null)
   const imgRef = useRef<HTMLImageElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   const [roleIdx, setRoleIdx] = useState(0)
-  const [calWidthPx, setCalWidthPx] = useState<string>('10.6em')
+  const [flipping, setFlipping] = useState(false)
+  const [calWidthPx, setCalWidthPx] = useState<string>('11.5em')
 
   const nextIdx = (roleIdx + 1) % HERO_FLIP_ROLES.length
 
-  // Measure calendar width dynamically for the active role
+  // Measure calendar width cleanly after fonts load, role changes, or resize
   useEffect(() => {
-    const m = measureRef.current
-    if (!m) return
-    const width = m.getBoundingClientRect().width
-    if (width > 0) {
-      setCalWidthPx(`${Math.ceil(width + 16)}px`)
+    const updateWidth = () => {
+      const currW = measureCurrRef.current?.getBoundingClientRect().width ?? 0
+      const nextW = measureNextRef.current?.getBoundingClientRect().width ?? 0
+      const targetW = flipping ? Math.max(currW, nextW) : currW
+      if (targetW > 0) {
+        setCalWidthPx(`${Math.ceil(targetW + 14)}px`)
+      }
     }
-  }, [roleIdx])
+
+    updateWidth()
+    document.fonts?.ready.then(updateWidth)
+    window.addEventListener('resize', updateWidth)
+    return () => window.removeEventListener('resize', updateWidth)
+  }, [roleIdx, flipping])
 
   // Real 3D spiral desk-calendar leaf flip animation every 1700ms hold + 1250ms flip
   useEffect(() => {
@@ -53,6 +62,8 @@ export default function HeroSection({
         const leaf = leafRef.current
         const shade = shadeRef.current
         if (!leaf) return
+
+        setFlipping(true)
 
         const anim = leaf.animate(
           [
@@ -74,6 +85,7 @@ export default function HeroSection({
         anim.onfinish = () => {
           if (stopped) return
           anim.cancel()
+          setFlipping(false)
           setRoleIdx((prev) => (prev + 1) % HERO_FLIP_ROLES.length)
           scheduleFlip()
         }
@@ -348,8 +360,11 @@ export default function HeroSection({
                       ))}
                     </span>
                   </span>
-                  <span ref={measureRef} className="cal__measure">
+                  <span ref={measureCurrRef} className="cal__measure">
                     {HERO_FLIP_ROLES[roleIdx]}
+                  </span>
+                  <span ref={measureNextRef} className="cal__measure">
+                    {HERO_FLIP_ROLES[nextIdx]}
                   </span>
                 </span>
               </span>
@@ -408,7 +423,7 @@ export default function HeroSection({
       {/* Bottom Meta Bar */}
       <div className="shell hero__bar rv" style={{ '--d': '850ms' } as CSSProperties}>
         <span>AVAILABLE FOR WORK</span>
-        <span>TAMIL NADU, INDIA · REMOTE-FIRST</span>
+        <span>BASED IN INDIA · OPEN WORLDWIDE (ON-SITE &amp; REMOTE)</span>
         <button
           type="button"
           onClick={onSeeWork}

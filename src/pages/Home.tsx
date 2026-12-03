@@ -32,7 +32,12 @@ export default function Home() {
       lerp: 0.1,
     })
     lenisRef.current = lenis
+
+    const onReady = () => lenis.resize()
+    window.addEventListener('intro:ready', onReady)
+
     return () => {
+      window.removeEventListener('intro:ready', onReady)
       lenis.destroy()
       lenisRef.current = null
     }
@@ -45,6 +50,7 @@ export default function Home() {
       lenis.stop()
     } else {
       lenis.start()
+      lenis.resize()
     }
   }, [doorChromeHidden, contactOpen, abilityOpen])
 

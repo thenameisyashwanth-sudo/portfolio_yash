@@ -123,7 +123,7 @@ export default function FooterSection({
             <p className="sf__col-h">Status &amp; Links</p>
             <ul className="sf__links">
               <li>Available for work</li>
-              <li>Tamil Nadu, India · Remote-first</li>
+              <li>Tamil Nadu, India · Open Worldwide (On-Site &amp; Remote)</li>
               <li>Local time: {localTime}</li>
               <li>
                 <a href={CONTACT_META.githubUrl} target="_blank" rel="noopener noreferrer">

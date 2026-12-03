@@ -428,7 +428,11 @@ const DoorsCorridor = forwardRef<DoorsCorridorHandle, DoorsCorridorProps>(
 
         {/* Embedded Room Sheet (#wallv) */}
         {activeRoom && (
-          <div id="wallv" className={`wallv ${sheetVisible ? 'on' : ''}`}>
+          <div
+            id="wallv"
+            data-lenis-prevent
+            className={`wallv ${sheetVisible ? 'on' : ''}`}
+          >
             <SkillRoomView room={activeRoom} embedded onBack={leaveWall} />
           </div>
         )}

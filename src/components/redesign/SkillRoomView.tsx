@@ -49,7 +49,7 @@ export default function SkillRoomView({ room, embedded = false, onBack }: SkillR
           </p>
         </header>
 
-        <section className="space-y-8" aria-label={`${room.title} projects`}>
+        <section className="room-stack" aria-label={`${room.title} projects`}>
           {room.projects.map((proj) => (
             <article key={proj.title} className="room-card">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">

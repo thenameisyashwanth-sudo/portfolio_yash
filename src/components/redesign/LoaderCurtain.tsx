@@ -30,7 +30,6 @@ export default function LoaderCurtain({ onComplete }: LoaderCurtainProps) {
       return
     }
 
-    document.documentElement.style.overflow = 'hidden'
     let rafId = 0
     let shown = 0
     let want = 0.55
@@ -73,7 +72,6 @@ export default function LoaderCurtain({ onComplete }: LoaderCurtainProps) {
             document.body.classList.add('ready')
           }, 260)
           unmountTimer = window.setTimeout(() => {
-            document.documentElement.style.overflow = ''
             window.dispatchEvent(new CustomEvent('intro:ready'))
             setDone(true)
             onComplete?.()
@@ -93,7 +91,6 @@ export default function LoaderCurtain({ onComplete }: LoaderCurtainProps) {
       clearTimeout(readyTimer)
       clearTimeout(unmountTimer)
       window.removeEventListener('load', onLoad)
-      document.documentElement.style.overflow = ''
     }
   }, [onComplete])
 
