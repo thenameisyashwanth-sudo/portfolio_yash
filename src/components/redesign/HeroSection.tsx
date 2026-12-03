@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { ArrowDown, ArrowUpRight, Download, Sparkles } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, Download } from 'lucide-react'
 import { HERO_FLIP_ROLES } from '@/data/portfolioData'
 import { downloadResume } from '@/lib/resume'
 
@@ -9,50 +9,81 @@ interface HeroSectionProps {
   onSeeWork: () => void
 }
 
+const RING_COUNT = 8
+
 export default function HeroSection({
   onOpenContact,
   onOpenAbilityCard,
   onSeeWork,
 }: HeroSectionProps) {
   const calRef = useRef<HTMLSpanElement>(null)
+  const leafRef = useRef<HTMLSpanElement>(null)
+  const shadeRef = useRef<HTMLSpanElement>(null)
+  const measureRef = useRef<HTMLSpanElement>(null)
   const figRef = useRef<HTMLDivElement>(null)
   const imgRef = useRef<HTMLImageElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const [roleIdx, setRoleIdx] = useState(0)
 
-  // Desk-calendar 3D flip animation on hero role every 1700ms
+  const [roleIdx, setRoleIdx] = useState(0)
+  const [calWidthPx, setCalWidthPx] = useState<string>('10.6em')
+
+  const nextIdx = (roleIdx + 1) % HERO_FLIP_ROLES.length
+
+  // Measure calendar width dynamically for the active role
+  useEffect(() => {
+    const m = measureRef.current
+    if (!m) return
+    const width = m.getBoundingClientRect().width
+    if (width > 0) {
+      setCalWidthPx(`${Math.ceil(width + 16)}px`)
+    }
+  }, [roleIdx])
+
+  // Real 3D spiral desk-calendar leaf flip animation every 1700ms hold + 1250ms flip
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (prefersReduced) return
 
-    let timeoutId = 0
-    let intervalId = 0
+    let holdTimer = 0
+    let stopped = false
 
-    const triggerFlip = () => {
-      const el = calRef.current
-      if (!el) return
+    const scheduleFlip = () => {
+      holdTimer = window.setTimeout(() => {
+        if (stopped) return
+        const leaf = leafRef.current
+        const shade = shadeRef.current
+        if (!leaf) return
 
-      timeoutId = window.setTimeout(() => {
-        setRoleIdx((prev) => (prev + 1) % HERO_FLIP_ROLES.length)
-      }, 420)
+        const anim = leaf.animate(
+          [
+            { transform: 'translateZ(0.004em) rotateX(0deg)' },
+            { transform: 'translateZ(0.004em) rotateX(352deg)' },
+          ],
+          {
+            duration: 1250,
+            easing: 'cubic-bezier(0.5, 0.05, 0.2, 1)',
+            fill: 'forwards',
+          }
+        )
 
-      el.animate(
-        [
-          { transform: 'rotateX(0deg)' },
-          { transform: 'rotateX(352deg)', offset: 0.85 },
-          { transform: 'rotateX(360deg)' },
-        ],
-        {
-          duration: 1250,
-          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        shade?.animate(
+          [{ opacity: 0 }, { opacity: 0.75, offset: 0.45 }, { opacity: 0 }],
+          { duration: 1250, easing: 'ease-in-out' }
+        )
+
+        anim.onfinish = () => {
+          if (stopped) return
+          anim.cancel()
+          setRoleIdx((prev) => (prev + 1) % HERO_FLIP_ROLES.length)
+          scheduleFlip()
         }
-      )
+      }, 1700)
     }
 
-    intervalId = window.setInterval(triggerFlip, 2950)
+    scheduleFlip()
     return () => {
-      clearInterval(intervalId)
-      clearTimeout(timeoutId)
+      stopped = true
+      clearTimeout(holdTimer)
     }
   }, [])
 
@@ -159,7 +190,6 @@ export default function HeroSection({
       mCtx.fillRect(0, 0, w, h)
       mCtx.restore()
 
-      // Composite BW * (1 - mask) + Colour * mask
       ctx.clearRect(0, 0, w, h)
 
       tCtx.save()
@@ -249,33 +279,90 @@ export default function HeroSection({
     }
   }, [])
 
+  const renderHoles = () => (
+    <span className="cal__holes" aria-hidden="true">
+      {Array.from({ length: RING_COUNT }).map((_, i) => (
+        <i key={i} />
+      ))}
+    </span>
+  )
+
+  const pageLabel = `${String(roleIdx + 1).padStart(2, '0')} / ${String(
+    HERO_FLIP_ROLES.length
+  ).padStart(2, '0')}`
+  const nextPageLabel = `${String(nextIdx + 1).padStart(2, '0')} / ${String(
+    HERO_FLIP_ROLES.length
+  ).padStart(2, '0')}`
+
   return (
     <section id="home" className="hero">
       <div className="shell hero__grid">
-        {/* Left: Editorial Headline & Actions */}
+        {/* Left: Editorial Headline, 3D Desk Flip Calendar & Personal Bio */}
         <div>
-          <p className="eyebrow rv" style={{ '--d': '150ms' } as CSSProperties}>
-            B.Tech CSE · IIIT Kottayam · NIT Warangal Research Intern
+          <p className="eyebrow rv" style={{ '--d': '200ms' } as CSSProperties}>
+            Full-Stack &amp; Machine Learning Engineer
           </p>
 
-          <h1 className="h1 rv" style={{ '--d': '200ms' } as CSSProperties}>
-            Hi, I&apos;m Yashwanth.
-            <br />
-            I&apos;m a{' '}
-            <span className="cal-flip-wrap">
-              <span ref={calRef} id="cal" className="cal-flip">
-                {HERO_FLIP_ROLES[roleIdx]}
+          <h1 className="h1">
+            <span className="sr-only">
+              Hi, I&apos;m Yashwanth. I am a full-stack developer and machine learning engineer.
+            </span>
+            <span aria-hidden="true">
+              <span className="line">
+                <span style={{ '--d': '250ms' } as CSSProperties}>Hi, I&apos;m Yashwanth.</span>
+              </span>
+              <span className="line">
+                <span className="soft" style={{ '--d': '370ms' } as CSSProperties}>
+                  I am a
+                </span>
+              </span>
+              <span className="cal-line">
+                <span
+                  ref={calRef}
+                  id="cal"
+                  className="cal rv"
+                  style={{ '--d': '520ms', '--cal-w': calWidthPx } as CSSProperties}
+                >
+                  <span className="cal__body" style={{ '--cal-w': calWidthPx } as CSSProperties}>
+                    <span className="cal__stand" />
+                    <span className="cal__stack">
+                      <span className="cal__back">{renderHoles()}</span>
+                      <span className="cal__page">
+                        {renderHoles()}
+                        <span className="cal__word">{HERO_FLIP_ROLES[nextIdx]}</span>
+                        <span className="cal__no">{nextPageLabel}</span>
+                      </span>
+                      <span ref={leafRef} className="cal__leaf">
+                        <span className="cal__face">
+                          {renderHoles()}
+                          <span className="cal__word">{HERO_FLIP_ROLES[roleIdx]}</span>
+                          <span className="cal__no">{pageLabel}</span>
+                          <span ref={shadeRef} className="cal__shade" />
+                        </span>
+                        <span className="cal__rear">{renderHoles()}</span>
+                      </span>
+                    </span>
+                    <span className="cal__rings">
+                      {Array.from({ length: RING_COUNT }).map((_, i) => (
+                        <i key={i} />
+                      ))}
+                    </span>
+                  </span>
+                  <span ref={measureRef} className="cal__measure">
+                    {HERO_FLIP_ROLES[roleIdx]}
+                  </span>
+                </span>
               </span>
             </span>
-            .
           </h1>
 
-          <p className="hero__sub rv" style={{ '--d': '350ms' } as CSSProperties}>
-            Engineering end-to-end transactional ERPs, hybrid quantum-classical neural networks,
-            and computer vision research systems from Tamil Nadu, India.
+          <p className="hero__sub rv" style={{ '--d': '620ms' } as CSSProperties}>
+            B.Tech student at IIIT Kottayam. Building scalable web applications with React and
+            full-stack technologies, alongside machine learning research. Passionate about clean
+            code and continuous learning.
           </p>
 
-          <div className="ctas rv" style={{ '--d': '550ms' } as CSSProperties}>
+          <div className="ctas rv" style={{ '--d': '750ms' } as CSSProperties}>
             <button
               type="button"
               className="pill pill--dark pill--arrow"
@@ -296,14 +383,9 @@ export default function HeroSection({
           </div>
         </div>
 
-        {/* Right: Portrait Stage + Liquid Color Reveal + Ability Card Trigger */}
+        {/* Right: Portrait Stage + Liquid Color Reveal + Exact Ability Card Pill */}
         <div className="hero__stage">
-          <div
-            ref={figRef}
-            id="fig"
-            className="fig"
-            onClick={onOpenAbilityCard}
-          >
+          <div ref={figRef} id="fig" className="fig" onClick={onOpenAbilityCard}>
             <img ref={imgRef} id="figBase" src="/profile.jpeg" alt="Yashwanth S" />
             <canvas ref={canvasRef} id="figCanvas" className="fig__canvas" aria-hidden="true" />
             <button
@@ -317,7 +399,6 @@ export default function HeroSection({
                 onOpenAbilityCard()
               }}
             >
-              <Sparkles className="w-3.5 h-3.5" />
               My ability card
             </button>
           </div>
@@ -326,7 +407,7 @@ export default function HeroSection({
 
       {/* Bottom Meta Bar */}
       <div className="shell hero__bar rv" style={{ '--d': '850ms' } as CSSProperties}>
-        <span>AVAILABLE FOR WORK &amp; INTERNSHIPS</span>
+        <span>AVAILABLE FOR WORK</span>
         <span>TAMIL NADU, INDIA · REMOTE-FIRST</span>
         <button
           type="button"

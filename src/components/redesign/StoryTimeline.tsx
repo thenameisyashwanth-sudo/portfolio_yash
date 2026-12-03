@@ -99,6 +99,7 @@ export default function StoryTimeline() {
 
       setProgress(p)
       sec.style.setProperty('--p', p.toFixed(4))
+      sec.style.setProperty('--warm', p.toFixed(4))
 
       let current = 0
       chapterRefs.current.forEach((ch, idx) => {
@@ -136,24 +137,17 @@ export default function StoryTimeline() {
     <section
       ref={sectionRef}
       id="about"
+      data-ch={activeIdx}
       className={`story ${activeChapter.isNow ? 'is-now' : ''}`}
     >
-      {/* Ambient Chapter Glows */}
+      {/* Sticky Ambient Chapter Glows (driven by CSS data-ch & --warm) */}
       <div className="story__amb" aria-hidden="true">
-        {STORY_CHAPTERS.map((ch, idx) => (
-          <i
-            key={ch.id}
-            style={{
-              background: ch.ambient,
-              left: idx % 2 === 0 ? '-10%' : '45%',
-              top: `${10 + idx * 14}%`,
-              opacity: activeIdx === idx ? 1 : 0,
-            }}
-          />
+        {STORY_CHAPTERS.map((ch) => (
+          <i key={ch.id} />
         ))}
       </div>
 
-      <div className="shell">
+      <div className="shell relative z-[1]">
         <div className="story__head">
           <p className="eyebrow m-0">My story</p>
           <h2 className="story__h">Let&apos;s go back in time.</h2>

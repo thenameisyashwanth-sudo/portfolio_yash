@@ -40,10 +40,10 @@ export interface StoryChapter {
 }
 
 export const HERO_FLIP_ROLES = [
-  'Full-Stack Engineer',
-  'AI & Vision Researcher',
-  'Quantum ML Builder',
-  'Systems Architect',
+  'Full-Stack Developer',
+  'ML Engineer',
+  'Research Intern',
+  'Software Engineer',
 ]
 
 export const ABILITY_STATS = [
